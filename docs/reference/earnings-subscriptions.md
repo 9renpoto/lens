@@ -9,10 +9,14 @@ Use `enabled` and `poll_interval_seconds` to control the existing scheduler.
 The same discovery path is available through `mix lens.ingest SOURCE_ID`.
 
 The first complete successful response records `feed_baselined_at` and item
-fingerprints, including for an empty feed. Existing items produce no update
-signals or searchable documents. No conditional validators are sent until the
-baseline exists, and an unexpected initial 304 is a failure. Failed fetches and
-malformed feeds do not establish or advance the baseline.
+fingerprints, including for an empty feed. For a newly registered PDF publication
+source (`earnings_issuer_id` configured), the first item in feed order (when
+present) is also passed through the PDF acquisition and publication path, while
+remaining initial items are recorded only for later comparison. Other sources
+use the first successful response only to establish the baseline without
+acquiring or indexing existing items. No conditional validators are sent until
+the baseline exists, and an unexpected initial 304 is a failure. Failed fetches
+and malformed feeds do not establish or advance the baseline.
 
 Later polls emit new items and feed-visible changes. An item is identified by
 its nonblank feed ID/GUID, or by its URL when no ID exists, scoped to the source.
@@ -57,8 +61,25 @@ replay is implemented.
 
 `PATCH /api/sources/:id` can change the mode or endpoint. Either change clears
 the baseline, fingerprints and conditional validators transactionally; the next
-successful full response becomes a fresh baseline. Title, enablement and polling
-interval edits preserve the baseline. `feed_baselined_at` is read-only in the API.
+successful full response becomes a fresh baseline without repeating initial PDF
+publication. Title, enablement and polling interval edits preserve the baseline.
+`feed_baselined_at` is read-only in the API.
+
+## Verification
+
+Run the bounded synthetic end-to-end check for direct publisher and RSSHub-style
+feeds (covering baseline rules, HTML/PDF acquisition and extraction, search,
+revisions, independent-item error isolation, and sanitized Sentry envelopes):
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
+```
+
+Native Poppler PDF extraction tests run on Linux; macOS runs skip Linux-only
+native PDF cases. Automated tests also inspect Sentry envelopes through an
+in-memory HTTP transport. Live RSSHub connectivity and live Sentry delivery must
+be verified separately with private runtime configuration, keeping actual
+routes, target configurations, credentials, DSNs, and raw evidence private.
 
 Discovery failures use the [sanitized Sentry interface](ingestion-errors.md).
 Expected failures and exceptions return a failure result without blocking other
@@ -81,9 +102,11 @@ recreate disposable databases when the fingerprint differs, following
 制御する。`mix lens.ingest SOURCE_ID`からも同じ更新検知を利用できる。
 
 最初の完全な正常応答で`feed_baselined_at`と項目のfingerprintを記録し、空のフィードも
-基準とする。既存項目から更新情報や検索可能な文書は作らない。基準作成までは条件付き取得の
-validatorを送らず、想定外の初回304は失敗とする。取得失敗・不正なフィードでは基準を
-作成・更新しない。
+基準とする。新規登録したPDF配信ソース（`earnings_issuer_id`を設定済み）では、
+項目がある場合に限りフィード順の先頭1項目もPDF取得・掲載処理へ渡し、残りの初回項目は
+以後の比較用にのみ記録する。その他の取得先は初回応答で基準のみを確立し、既存項目から
+更新情報や検索可能な文書を作らない。基準作成までは条件付き取得のvalidatorを送らず、
+想定外の初回304は失敗とする。取得失敗・不正なフィードでは基準を作成・更新しない。
 
 以後は新着とフィード上の変更を通知する。項目は空でないフィードID／GUID、なければURLで、
 取得先ごとに識別する。いずれもない項目は拒否する。矛盾する重複IDは分離し、同じ内容の反復で
@@ -118,8 +141,23 @@ HTML原本を保存せずHTML抽出本文・出典情報と検証済みPDFを保
 
 `PATCH /api/sources/:id`でモードまたはendpointを変更できる。いずれの変更も基準・
 fingerprint・条件付き取得のvalidatorをトランザクションで消去し、次の正常な完全応答を
-新たな基準とする。表題・有効状態・確認間隔の変更では基準を維持する。
+新たな基準とし、初回PDF掲載は繰り返さない。表題・有効状態・確認間隔の変更では基準を維持する。
 APIの`feed_baselined_at`は読み取り専用とする。
+
+## 検証
+
+公開元直結フィードとRSSHub相当フィードを対象にした範囲限定の合成エンドツーエンド検証
+（初回基準ルール、HTML・PDF取得と抽出、検索、改訂履歴、独立項目の障害分離、匿名化済み
+Sentry envelope）は次で実行する：
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
+```
+
+Popplerを使うネイティブPDF抽出テストはLinux上で実行され、macOS上ではLinux専用の
+ネイティブPDFケースがスキップされる。自動テストではSentry envelopeもインメモリHTTP
+transportで検査する。実RSSHub接続と実Sentry配送は、実ルート・対象設定・認証情報・
+DSN・生の証跡を非公開に保ったまま、非公開の実行時設定を用いて別途検証する必要がある。
 
 更新検知の失敗は[匿名化済みSentryインターフェース](ingestion-errors.md)へ報告する。
 想定済みの失敗と例外は、他の取得先を妨げず失敗結果を返す。失敗回数・試行日時はスケジュールに

@@ -114,6 +114,14 @@ content, PostgreSQL search, and an injected feed failure:
 mix test test/system/vertical_slice_test.exs --seed 0
 ```
 
+For the `earnings_updates` subscription pipeline (direct publisher and
+RSSHub-style feeds, HTML/PDF acquisition and extraction, revisions, search, and
+sanitized Sentry diagnostics), run the bounded synthetic check:
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
+```
+
 Run the same check once per minute for one hour before a home-server upgrade or
 after changing the deployment:
 
@@ -145,6 +153,15 @@ disposable development/test data.
 `publisher_authority`は`official`・`third_party`・`unknown`を指定する。
 `original_feed_url`は任意で、認証情報を含めない。省略した分類は`unknown`とし、
 判明している分類は個別に明示する。取得先と出典の応答はこの独立した分類を返す。
+
+## スモーク・ソーク検証
+
+`earnings_updates` 購読パイプライン（公開元直結フィードとRSSHub相当フィード、HTML・PDFの
+取得と抽出、改訂履歴、検索、匿名化済みSentry診断）の範囲限定合成チェックは次で実行する：
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
+```
 
 ## 保持するデータ
 

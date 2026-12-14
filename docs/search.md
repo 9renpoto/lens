@@ -113,6 +113,20 @@ no results. Coverage and results are computed in one database snapshot before
 matching and pagination. This flag reports vector availability, not semantic
 search completeness or Japanese morphological analysis. Feed matching is unchanged.
 
+## Feed material search and revisions
+
+Extracted HTML and PDF text acquired from `earnings_updates` feeds joins
+ordinary `GET /api/search` as `resource_type: "feed_material"` without inferring
+a confirmed release identity. Ordinary search prefers the latest successfully
+indexed revision per material identity; a failed replacement preserves the last
+successful revision. Each result's `provenance_url` points to
+`GET /api/feed-materials/:id`, which returns the extracted text, navigable
+material references, `original_id` when the material is a retained PDF (readable
+through `GET /api/earnings/originals/:id`), and `previous_revision_id` for
+explicit access to earlier revisions. See
+[earnings subscriptions](reference/earnings-subscriptions.md) and
+[material acquisition](reference/earnings-materials.md).
+
 <details>
 <summary>日本語</summary>
 
@@ -143,5 +157,16 @@ PostgreSQLの全文検索ベクトルがDBサイズ制約を超えても、成�
 対象本文にベクトルなしがあれば、0件のページでもfalseになる。対象の利用可否と結果は
 同じDBスナップショットで、照合・ページング前に計算する。これはベクトル利用可否を示し、
 意味検索の完全性や日本語形態素解析を示すものではない。フィードの照合は維持する。
+
+## フィード資料の検索と改訂履歴
+
+`earnings_updates` フィードから取得・抽出したHTML本文とPDF本文は、確定済みリリース識別を
+推測することなく `resource_type: "feed_material"` として通常の `GET /api/search` に加わる。
+通常検索は資料識別ごとの検索登録に成功した最新の改訂版を優先し、差し替えが失敗した場合は
+直前の成功版を保持する。各検索結果の `provenance_url` は `GET /api/feed-materials/:id` を
+指し、抽出本文・移動用出典参照・保持PDFの場合は `original_id`（`GET /api/earnings/originals/:id`
+で取得可能）・以前の改訂版を明示的に参照するための `previous_revision_id` を返す。
+詳細は[決算購読の更新検知](reference/earnings-subscriptions.md)および
+[決算資料の取得](reference/earnings-materials.md)を参照する。
 
 </details>
