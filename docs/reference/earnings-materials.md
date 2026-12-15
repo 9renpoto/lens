@@ -1,7 +1,9 @@
 # Acquiring earnings material
 
 An `earnings_updates` source automatically acquires identifiable material after
-new or changed items are detected. Baseline and unchanged items do not acquire
+new or changed items are detected (or from the first feed item in feed order
+when a source is created with `earnings_issuer_id` bound for PDF
+publication). Remaining baseline items and unchanged items do not acquire
 material. Discovery success and material acquisition success are separate:
 `Result.materials` holds successful observations and `Result.material_errors`
 holds transient failures. Failures are reported through the
@@ -10,8 +12,9 @@ Successfully acquired materials are subsequently extracted and indexed.
 
 ## Configure before enabling
 
-Create or edit the source through `/api/sources`. Keep it disabled while reviewing
-publisher conditions and configuring `acquisition_metadata`:
+Create or edit the source through `/api/sources` (see the [API reference](../api.md)
+for field types, limits, and `POST`/`PATCH` semantics). Keep it disabled while
+reviewing publisher conditions and configuring `acquisition_metadata`:
 
 ```json
 {
@@ -28,11 +31,10 @@ publisher conditions and configuring `acquisition_metadata`:
 }
 ```
 
-`material_origins` must contain 1–16 exact HTTP(S) origins, including non-default
-ports. Paths other than `/`, queries, fragments and credentials are rejected.
-Every material request and redirect uses this policy; RSSHub's origin grants no
-permission to fetch publisher material. Missing or invalid policy causes an error
-before any material request. Configure RustFS privately for PDFs using the existing
+Every material request and redirect requires an explicit origin match in
+`material_origins`; RSSHub's origin grants no permission to fetch publisher
+material. Missing or invalid policy causes an error before any material request.
+Configure RustFS privately for PDFs using the existing
 [storage contract](../deployment.md#earnings-pdf-storage). HTML-only acquisition
 does not require a storage client.
 
@@ -44,21 +46,23 @@ requires one `article`, one matching `h1`, and at most one distinct PDF link;
 multiple historical PDFs are ambiguous. Ambiguous pages are not retained or
 crawled. Explicit feed PDF references can still succeed independently.
 
-To bind a source for PDF publication, set its optional `earnings_issuer_id` to
-the ID of a registered company from `/api/targets`. The source's acquired
-material records the configured issuer code for use when evaluating publication
-eligibility. Use `null` to remove the binding.
+Binding a registered company through `earnings_issuer_id` records the issuer
+code on acquired materials for publication eligibility. Note that first-poll
+initial PDF publication is armed only when `earnings_issuer_id` is included at
+creation, not by later updates (see the [API reference](../api.md)).
 
-Material identity uses the requested URL including query and fragment. Only when
-reviewed for that source, `material_identity_ignore_query_params` may list query
-parameter names to exclude and `material_identity_ignore_fragment` may be set to
-`true`. These options affect identity comparison only, not fetching or provenance.
-Changing the policy does not rewrite existing revision relationships or replay
-observations. Configure it before enabling the source to avoid splitting history.
+Material identity defaults to the requested URL including query and fragment.
+Only when reviewed for that source, identity policy keys in
+`acquisition_metadata` can exclude specific query parameters or fragments from
+comparison without affecting fetching or provenance. Configure them before
+enabling the source, because changing the policy does not rewrite existing
+revisions or replay observations.
 
 After configuration review, enable the source. Changing a policy does not replay
-previously failed items. The first successful feed read still establishes a
-baseline without acquiring existing entries.
+previously failed items. The first successful feed read establishes a baseline
+without acquiring existing entries, except that an `earnings_updates` source
+created with `earnings_issuer_id` passes the first item in feed order through
+the PDF path.
 
 ## Retained representation
 
@@ -111,19 +115,21 @@ when the current schema fingerprint changes, following [setup](../development.md
 
 # 決算資料の取得
 
-`earnings_updates`の取得先は、新着・変更検知後に対応を特定できる資料を自動取得する。
-初回基準と変更のない項目は取得しない。更新検知の成功と資料取得の成功を区別し、
+`earnings_updates`の取得先は、新着・変更検知後（または作成時に
+`earnings_issuer_id`を紐付けたPDF配信ソースの初回取得でフィード先頭項目がある場合）に
+対応を特定できる資料を自動取得する。残りの初回基準項目と変更のない項目は取得しない。
+更新検知の成功と資料取得の成功を区別し、
 `Result.materials`へ成功した観測、`Result.material_errors`へ一時的な失敗を返す。
 失敗は[Sentryインターフェース](ingestion-errors.md)へ報告し、DBのエラー管理一覧や再処理は
 導入しない。取得に成功した資料は後続処理で本文を抽出し、検索登録する。
 
 ## 有効化前の設定
 
-`/api/sources`から取得先を作成・編集する。公開元条件の確認と`acquisition_metadata`の設定中は
-無効に保つ。上記のJSON例を使用でき、`material_origins`には非既定ポートを含む正確な
-HTTP(S)のoriginを1〜16件設定する。`/`以外のパス、query、fragment、認証情報は拒否する。
-すべての資料要求とリダイレクト先へポリシーを適用し、RSSHubのoriginだけでは公開元資料の
-取得を許可しない。設定不足・不正では資料要求前にエラーとする。PDF用のRustFSは既存の
+`/api/sources`から取得先を作成・編集する（項目の型・上限・`POST`/`PATCH`の仕様は
+[API リファレンス](../api.md) を参照）。公開元条件の確認と`acquisition_metadata`の設定中は
+無効に保つ。上記のJSON例を使用でき、すべての資料要求とリダイレクト先には`material_origins`での
+明示的なorigin一致を必要とする。RSSHubのoriginだけでは公開元資料の取得を許可しない。
+設定不足・不正では資料要求前にエラーとする。PDF用のRustFSは既存の
 [保存契約](../deployment.md#earnings-pdf-storage)に従って非公開設定する。
 HTMLだけの取得には保存クライアントは不要。
 
@@ -134,18 +140,19 @@ HTMLだけの取得には保存クライアントは不要。
 過去分の複数PDFがあれば曖昧とする。曖昧なページは保持・巡回せず、フィードに明示された
 PDF参照は独立して取得できる。
 
-PDF 掲載のため取得先を発行体に紐付けるには、任意の `earnings_issuer_id` に
-`/api/targets` で登録した会社の ID を設定する。取得資料には掲載判定に使う設定済みの
-発行体コードが記録される。紐付けを解除するには `null` を指定する。
+`earnings_issuer_id` で登録済み会社を紐付けると、取得資料に掲載判定用の発行体コードが
+記録される。初回巡回のPDF処理は作成時に指定した場合にのみ有効化され、後からの更新では
+有効化されない（詳細は [API リファレンス](../api.md) を参照）。
 
 資料の識別には取得前URLのクエリーとfragmentを含む全体を使用する。その取得先について確認した
-場合に限り、`material_identity_ignore_query_params`で除外するクエリーパラメータ名を指定し、
-`material_identity_ignore_fragment`を`true`にできる。これらは識別比較だけに影響し、取得や
-出典情報には影響しない。設定の変更は既存の改訂関係を書き換えず、観測も再処理しない。
-履歴の分断を避けるため取得先を有効にする前に設定する。
+場合に限り、`acquisition_metadata`の識別ポリシー設定で特定のクエリーパラメータやfragmentを
+比較対象から除外できるが、取得や出典情報には影響しない。設定の変更は既存の改訂関係を書き換えず、
+観測も再処理しないため、履歴の分断を避けるよう取得先を有効にする前に設定する。
 
 設定確認後に有効化する。ポリシー変更で過去の失敗項目を再処理しない。
-最初の正常なフィード取得では引き続き基準だけを作り、既存項目を取得しない。
+最初の正常なフィード取得では基準だけを作り既存項目を取得しないが、作成時に
+`earnings_issuer_id` を紐付けた `earnings_updates` ソースに限り、フィード順の先頭1項目を
+PDF処理へ渡す。
 
 ## 保持する表現
 

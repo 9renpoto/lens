@@ -40,6 +40,7 @@ runtime secrets rather than committing their values.
 | `PHX_HOST` | Set for the serving environment | Host used to generate URLs; defaults to `localhost`. |
 | `PORT` | Optional | HTTP listen port; defaults to `4000`. |
 | `POOL_SIZE` | Optional | Database pool size; defaults to `10`. |
+| `SENTRY_DSN` | Optional | Private Sentry DSN enabling sanitized ingestion error delivery; omit to disable. See [ingestion error reporting](reference/ingestion-errors.md). |
 
 ## Earnings PDF storage
 
@@ -154,6 +155,7 @@ CI成功後にイメージを公開する。バージョン準備とタグ作成
 | `PHX_HOST` | 提供環境に合わせて指定 | URL生成に使うhost。既定は`localhost`。 |
 | `PORT` | 任意 | HTTP待受port。既定は`4000`。 |
 | `POOL_SIZE` | 任意 | DB pool size。既定は`10`。 |
+| `SENTRY_DSN` | 任意 | 匿名化済みの取り込みエラー配信を有効にする非公開のSentry DSN。省略時は無効。[取り込みエラーの記録](reference/ingestion-errors.md)を参照。 |
 
 ## 決算PDFの保存
 

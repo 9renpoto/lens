@@ -19,11 +19,9 @@ stack. The [runtime contract](deployment.md) defines the application interface.
 
 ## 取得先の分類
 
-`feed_format`は`rss_2_0`・`atom`・`rss_1_0`・`unknown`、
-`acquisition_kind`は`direct`・`conversion_service`・`rsshub`・`unknown`、
-`publisher_authority`は`official`・`third_party`・`unknown`を指定する。
-`original_feed_url`は任意で、認証情報を含めない。省略した分類は`unknown`とし、
-判明している分類は個別に明示する。取得先と出典の応答はこの独立した分類を返す。
+`feed_format`・`acquisition_kind`・`publisher_authority` は判明している分類を個別に明示する
+（省略時は `unknown`）。許容値・既定値・項目制約は [API リファレンス](api.md) を参照する。
+取得先と出典の応答はこの独立した分類を返す。
 
 この文書はリポジトリ付属のローカルCompose構成でのアプリ操作を扱う。
 アプリのinterfaceは[実行契約](deployment.md)を参照する。
@@ -80,13 +78,11 @@ curl --fail-with-body http://127.0.0.1:4000/api/sources
 curl --fail-with-body 'http://127.0.0.1:4000/api/search?q=example'
 ```
 
-Allowed values are `rss_2_0`, `atom`, `rss_1_0`, or `unknown` for
-`feed_format`; `direct`, `conversion_service`, `rsshub`, or `unknown` for
-`acquisition_kind`; and `official`, `third_party`, or `unknown` for
-`publisher_authority`. `original_feed_url` is optional and must not contain
-credentials. Omitted classifications remain `unknown`; set each classification
-explicitly when it is known. The source and provenance responses return these
-independent classification fields.
+Set each classification (`feed_format`, `acquisition_kind`, and
+`publisher_authority`) explicitly when known; omitted classifications default to
+`unknown`. See the [API reference](api.md) for allowed values, defaults, and
+field constraints. The source and provenance responses return these independent
+classification fields.
 
 New enabled sources are immediately due, so the scheduler performs their first
 fetch without a manual command. To diagnose a failed source, inspect its
@@ -112,6 +108,14 @@ content, PostgreSQL search, and an injected feed failure:
 
 ```sh
 mix test test/system/vertical_slice_test.exs --seed 0
+```
+
+For the `earnings_updates` subscription pipeline (direct publisher and
+RSSHub-style feeds, HTML/PDF acquisition and extraction, revisions, search, and
+sanitized Sentry diagnostics), run the bounded synthetic check:
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
 ```
 
 Run the same check once per minute for one hour before a home-server upgrade or
@@ -140,11 +144,18 @@ disposable development/test data.
 
 ## 取得先の分類
 
-`feed_format`は`rss_2_0`・`atom`・`rss_1_0`・`unknown`、
-`acquisition_kind`は`direct`・`conversion_service`・`rsshub`・`unknown`、
-`publisher_authority`は`official`・`third_party`・`unknown`を指定する。
-`original_feed_url`は任意で、認証情報を含めない。省略した分類は`unknown`とし、
-判明している分類は個別に明示する。取得先と出典の応答はこの独立した分類を返す。
+`feed_format`・`acquisition_kind`・`publisher_authority` は判明している分類を個別に明示する
+（省略時は `unknown`）。許容値・既定値・項目制約は [API リファレンス](api.md) を参照する。
+取得先と出典の応答はこの独立した分類を返す。
+
+## スモーク・ソーク検証
+
+`earnings_updates` 購読パイプライン（公開元直結フィードとRSSHub相当フィード、HTML・PDFの
+取得と抽出、改訂履歴、検索、匿名化済みSentry診断）の範囲限定合成チェックは次で実行する：
+
+```sh
+mix test test/system/earnings_feed_vertical_slice_test.exs --seed 0
+```
 
 ## 保持するデータ
 

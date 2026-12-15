@@ -18,6 +18,7 @@ defmodule LensWeb.TargetController do
 
   operation :index,
     summary: "List analysis targets",
+    description: "Lists active and inactive analysis targets ordered by security_code.",
     responses: [ok: {"Analysis targets", "application/json", TargetsResponse}]
 
   operation :show,
@@ -30,6 +31,8 @@ defmodule LensWeb.TargetController do
 
   operation :create,
     summary: "Create an analysis target",
+    description:
+      "Creates an analysis target with security_code, market, display_name, sector, and optional tags/reference metadata.",
     request_body: {"Target attributes", "application/json", CreateTargetRequest},
     responses: [
       created: {"Created target", "application/json", TargetResponse},
@@ -38,7 +41,9 @@ defmodule LensWeb.TargetController do
 
   operation :update,
     summary: "Update an analysis target",
-    parameters: [id: [in: :path, schema: %Schema{type: :string, format: :uuid}]],
+    description:
+      "Updates analysis target attributes without rewriting historical release identities, acquisition facts, or extracted text.",
+    parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     request_body: {"Target changes", "application/json", UpdateTargetRequest},
     responses: [
       ok: {"Updated target", "application/json", TargetResponse},
@@ -48,7 +53,8 @@ defmodule LensWeb.TargetController do
 
   operation :deactivate,
     summary: "Deactivate an analysis target",
-    parameters: [id: [in: :path, schema: %Schema{type: :string, format: :uuid}]],
+    description: "Non-destructively marks an analysis target inactive (active=false).",
+    parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     responses: [
       ok: {"Deactivated target", "application/json", TargetResponse},
       not_found: {"Target not found", "application/json", ErrorResponse}
