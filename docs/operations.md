@@ -19,11 +19,9 @@ stack. The [runtime contract](deployment.md) defines the application interface.
 
 ## 取得先の分類
 
-`feed_format`は`rss_2_0`・`atom`・`rss_1_0`・`unknown`、
-`acquisition_kind`は`direct`・`conversion_service`・`rsshub`・`unknown`、
-`publisher_authority`は`official`・`third_party`・`unknown`を指定する。
-`original_feed_url`は任意で、認証情報を含めない。省略した分類は`unknown`とし、
-判明している分類は個別に明示する。取得先と出典の応答はこの独立した分類を返す。
+`feed_format`・`acquisition_kind`・`publisher_authority` は判明している分類を個別に明示する
+（省略時は `unknown`）。許容値・既定値・項目制約は [API リファレンス](api.md) を参照する。
+取得先と出典の応答はこの独立した分類を返す。
 
 この文書はリポジトリ付属のローカルCompose構成でのアプリ操作を扱う。
 アプリのinterfaceは[実行契約](deployment.md)を参照する。
@@ -80,13 +78,11 @@ curl --fail-with-body http://127.0.0.1:4000/api/sources
 curl --fail-with-body 'http://127.0.0.1:4000/api/search?q=example'
 ```
 
-Allowed values are `rss_2_0`, `atom`, `rss_1_0`, or `unknown` for
-`feed_format`; `direct`, `conversion_service`, `rsshub`, or `unknown` for
-`acquisition_kind`; and `official`, `third_party`, or `unknown` for
-`publisher_authority`. `original_feed_url` is optional and must not contain
-credentials. Omitted classifications remain `unknown`; set each classification
-explicitly when it is known. The source and provenance responses return these
-independent classification fields.
+Set each classification (`feed_format`, `acquisition_kind`, and
+`publisher_authority`) explicitly when known; omitted classifications default to
+`unknown`. See the [API reference](api.md) for allowed values, defaults, and
+field constraints. The source and provenance responses return these independent
+classification fields.
 
 New enabled sources are immediately due, so the scheduler performs their first
 fetch without a manual command. To diagnose a failed source, inspect its
@@ -148,11 +144,9 @@ disposable development/test data.
 
 ## 取得先の分類
 
-`feed_format`は`rss_2_0`・`atom`・`rss_1_0`・`unknown`、
-`acquisition_kind`は`direct`・`conversion_service`・`rsshub`・`unknown`、
-`publisher_authority`は`official`・`third_party`・`unknown`を指定する。
-`original_feed_url`は任意で、認証情報を含めない。省略した分類は`unknown`とし、
-判明している分類は個別に明示する。取得先と出典の応答はこの独立した分類を返す。
+`feed_format`・`acquisition_kind`・`publisher_authority` は判明している分類を個別に明示する
+（省略時は `unknown`）。許容値・既定値・項目制約は [API リファレンス](api.md) を参照する。
+取得先と出典の応答はこの独立した分類を返す。
 
 ## スモーク・ソーク検証
 

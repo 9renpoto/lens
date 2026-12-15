@@ -16,10 +16,9 @@ materials and account for those requirements when extracting text and displaying
 search results. Record the intended use and the operator's decision in the
 private operational note; leave the source disabled if that decision is unresolved.
 
-Use the [subscription guide](earnings-subscriptions.md) to acquire materials from
-later feed updates. The first successful poll establishes a baseline without
-acquiring existing entries, except for the first feed-order item on a newly
-registered PDF publication source (`earnings_issuer_id` configured). Use an isolated environment with disposable data
+Use the [subscription guide](earnings-subscriptions.md) and [API reference](../api.md)
+to configure a feed source and acquire materials from later updates. Use an
+isolated environment with disposable data
 under [ADR 0010](../adr/0010-defer-backups-for-disposable-development-data.md).
 Compare a searchable result with its retained original using the search API and
 `GET /api/earnings/originals/:id`. The feed-material provenance URL identifies the
@@ -44,9 +43,8 @@ Lens の [MIT License](../../LICENSE) はコードと付属文書に適用され
 その要件を考慮する。予定する用途と運用者の判断を非公開の運用メモに記録し、
 判断が未確定の場合は取得先を無効のままにする。
 
-[購読手順](earnings-subscriptions.md)に従い、後続のフィード更新から資料を取得する。
-最初の成功した巡回は既存項目を取得せず基準を記録する（ただし新規登録したPDF配信ソース
-で `earnings_issuer_id` を設定済みの場合は、フィード順の先頭1項目のみPDF処理へ渡す）。
+[購読手順](earnings-subscriptions.md)および [API リファレンス](../api.md) に従い、
+フィード取得先を設定して後続の更新から資料を取得する。
 [ADR 0010](../adr/0010-defer-backups-for-disposable-development-data.md)に従う、
 データを破棄可能な隔離環境を使う。検索 API と `GET /api/earnings/originals/:id` を
 使い、検索結果と保存原本を比較する。フィード資料の出典 URL は、原本があればそれを

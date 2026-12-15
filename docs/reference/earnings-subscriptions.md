@@ -1,16 +1,17 @@
 # Earnings subscription discovery
 
-Register a feed with `POST /api/sources` and set `ingestion_mode` to
-`earnings_updates`. The default `document` mode indexes feed text as before.
+Register a feed with `/api/sources` in `earnings_updates` mode (see the
+[API reference](../api.md) for source schemas, defaults, and update semantics).
+The default `document` mode indexes feed text as before.
 `endpoint_url` is a publisher feed or RSSHub feed endpoint; `feed_format`,
 `acquisition_kind` and `publisher_authority` remain independent classifications.
 RSSHub does not establish publisher authority or a financial release identity.
-Use `enabled` and `poll_interval_seconds` to control the existing scheduler.
-The same discovery path is available through `mix lens.ingest SOURCE_ID`.
+The existing scheduler controls polling, and the same discovery path is available
+through `mix lens.ingest SOURCE_ID`.
 
-The first complete successful response records `feed_baselined_at` and item
-fingerprints, including for an empty feed. For a newly registered PDF publication
-source (`earnings_issuer_id` configured), the first item in feed order (when
+The first complete successful response establishes the baseline and records item
+fingerprints, including for an empty feed. For an `earnings_updates` source
+created with `earnings_issuer_id` bound, the first item in feed order (when
 present) is also passed through the PDF acquisition and publication path, while
 remaining initial items are recorded only for later comparison. Other sources
 use the first successful response only to establish the baseline without
@@ -49,21 +50,19 @@ Fingerprints record discovery, not material-processing success. After detection,
 uses the source's explicit material policy, retaining derived HTML text/provenance
 and verified PDFs without storing HTML originals. Non-empty derived HTML and PDF
 text is indexed as `feed_material` search results without inferring a release
-identity. `provenance_url` points to `GET /api/feed-materials/:id`, which returns
-extracted text, material references and the retained PDF original ID when present.
-Each material URL contributes its latest successfully indexed revision. The material
-response contains the previous revision ID, whose text and references remain
-accessible through the same API. A changed URL is a separate material and both
-remain searchable. Failures are reported through Sentry and do not stop independent
+identity, with provenance and revision links exposed via
+`GET /api/feed-materials/:id` (see the [API reference](../api.md)).
+Each material URL contributes its latest successfully indexed revision, and a
+changed URL is tracked as a separate material so both remain searchable.
+Failures are reported through Sentry and do not stop independent
 materials. Reading
 the existing output RSS does not start discovery. No failed-material retry or
 replay is implemented.
 
-`PATCH /api/sources/:id` can change the mode or endpoint. Either change clears
-the baseline, fingerprints and conditional validators transactionally; the next
-successful full response becomes a fresh baseline without repeating initial PDF
-publication. Title, enablement and polling interval edits preserve the baseline.
-`feed_baselined_at` is read-only in the API.
+Changing `ingestion_mode` or `endpoint_url` clears the baseline, fingerprints,
+and conditional validators transactionally so the next complete response
+establishes a fresh baseline without repeating initial PDF publication. Other
+source edits preserve the baseline.
 
 ## Verification
 
@@ -94,15 +93,16 @@ recreate disposable databases when the fingerprint differs, following
 
 # 決算購読の更新検知
 
-`POST /api/sources`でフィードを登録し、`ingestion_mode`を`earnings_updates`に設定する。
+`/api/sources`から`earnings_updates`モードでフィードを登録する（スキーマ・既定値・
+更新時の制約は [API リファレンス](../api.md) を参照）。
 既定の`document`モードは従来どおりフィード本文を検索登録する。`endpoint_url`は公開元
 フィードまたはRSSHubフィードのエンドポイントとし、`feed_format`・`acquisition_kind`・
 `publisher_authority`は独立した分類を維持する。RSSHubであることは公開元の権威性や
-決算リリースの識別を確定しない。`enabled`・`poll_interval_seconds`で既存スケジューラを
-制御する。`mix lens.ingest SOURCE_ID`からも同じ更新検知を利用できる。
+決算リリースの識別を確定しない。既存スケジューラが巡回を制御し、`mix lens.ingest SOURCE_ID`
+からも同じ更新検知を利用できる。
 
-最初の完全な正常応答で`feed_baselined_at`と項目のfingerprintを記録し、空のフィードも
-基準とする。新規登録したPDF配信ソース（`earnings_issuer_id`を設定済み）では、
+最初の完全な正常応答で初回基準と項目のfingerprintを記録し、空のフィードも
+基準とする。作成時に`earnings_issuer_id`を紐付けた`earnings_updates`ソースでは、
 項目がある場合に限りフィード順の先頭1項目もPDF取得・掲載処理へ渡し、残りの初回項目は
 以後の比較用にのみ記録する。その他の取得先は初回応答で基準のみを確立し、既存項目から
 更新情報や検索可能な文書を作らない。基準作成までは条件付き取得のvalidatorを送らず、
@@ -131,18 +131,16 @@ entryには項目ID・canonical URL・表題・正規化本文・生のフィー
 通知を失う場合があり、購読する処理が不在でも再配信しない。fingerprintは更新の発見を示し、
 資料処理の成功を示さない。検知後は組み込みの[資料取得](earnings-materials.md)処理が明示的な取得ポリシーを使用し、
 HTML原本を保存せずHTML抽出本文・出典情報と検証済みPDFを保持する。空でないHTML・PDFの
-抽出本文は、リリースの識別を推測せず`feed_material`として検索登録する。`provenance_url`の
-`GET /api/feed-materials/:id`は抽出本文・資料参照と、存在する場合は保持済みPDF原本IDを返す。
-資料URLごとに検索登録に成功した最新の改訂版を検索結果へ返す。資料の応答は以前の改訂版のIDを
-持ち、同じAPIでその本文と出典も参照できる。URLが変わった資料は別資料とし、両方を検索可能にする。
-失敗はSentryに報告し、
+抽出本文は、リリースの識別を推測せず`feed_material`として検索登録され、出典や改訂リンクは
+`GET /api/feed-materials/:id` から参照できる（[API リファレンス](../api.md) 参照）。
+資料URLごとに検索登録に成功した最新の改訂版が検索対象となり、URLが変わった資料は別資料として
+両方が検索可能になる。失敗はSentryに報告し、
 独立した他の資料の処理を妨げない。既存の出力RSSを読んでも更新検知を開始しない。
 失敗資料の再試行・再処理は実装しない。
 
-`PATCH /api/sources/:id`でモードまたはendpointを変更できる。いずれの変更も基準・
-fingerprint・条件付き取得のvalidatorをトランザクションで消去し、次の正常な完全応答を
-新たな基準とし、初回PDF掲載は繰り返さない。表題・有効状態・確認間隔の変更では基準を維持する。
-APIの`feed_baselined_at`は読み取り専用とする。
+`ingestion_mode`または`endpoint_url`を変更すると、基準・fingerprint・条件付き取得の
+validatorがトランザクションで消去され、次の正常な完全応答が新たな基準となる（初回PDF掲載は
+繰り返さない）。その他の更新では基準を維持する。
 
 ## 検証
 
