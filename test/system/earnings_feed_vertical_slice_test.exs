@@ -2,6 +2,7 @@ defmodule Lens.System.EarningsFeedVerticalSliceTest do
   use Lens.DataCase, async: false
 
   import Phoenix.ConnTest
+  import OpenApiSpex.TestAssertions
 
   alias Lens.Content
   alias Lens.Content.Document
@@ -288,6 +289,11 @@ defmodule Lens.System.EarningsFeedVerticalSliceTest do
     assert pdf_v1_original_id == pdf_v1.original_id
     assert pdf_v1_provenance_url == "/api/feed-materials/#{pdf_v1.id}"
 
+    html_material_response =
+      build_conn() |> get(html_v1_provenance_url) |> json_response(200)
+
+    assert_response_schema(html_material_response, "FeedMaterialResponse", LensWeb.ApiSpec.spec())
+
     assert %{
              "material" => %{
                "id" => ^html_v1_id,
@@ -297,10 +303,15 @@ defmodule Lens.System.EarningsFeedVerticalSliceTest do
                "text" => html_v1_text,
                "provenance" => %{"links" => [%{"fragment" => "summary"}]}
              }
-           } = build_conn() |> get(html_v1_provenance_url) |> json_response(200)
+           } = html_material_response
 
     assert html_v1_text =~ "DirectHtmlVersionOne"
     refute html_v1_text =~ "<article"
+
+    pdf_material_response =
+      build_conn() |> get(pdf_v1_provenance_url) |> json_response(200)
+
+    assert_response_schema(pdf_material_response, "FeedMaterialResponse", LensWeb.ApiSpec.spec())
 
     assert %{
              "material" => %{
@@ -310,7 +321,7 @@ defmodule Lens.System.EarningsFeedVerticalSliceTest do
                "previous_revision_id" => nil,
                "text" => pdf_v1_text
              }
-           } = build_conn() |> get(pdf_v1_provenance_url) |> json_response(200)
+           } = pdf_material_response
 
     assert pdf_v1_text =~ "DirectPDFVersionOne"
 
@@ -649,7 +660,10 @@ defmodule Lens.System.EarningsFeedVerticalSliceTest do
     # Empty image-only PDF fails extraction cleanly and keeps v2 searchable.
     Agent.update(phase, fn _ -> :image_only end)
 
-    assert %{outcome: :success, material_errors: [%{stage: :extraction, reason: :invalid_text}]} =
+    assert %{
+             outcome: :success,
+             material_errors: [%{stage: :extraction, reason: :extraction_failed}]
+           } =
              Lens.Ingestion.ingest(source_id)
 
     assert [%{"id" => ^pdf_v2_id}] = search_results("決算補足資料")
