@@ -1,7 +1,15 @@
 function obsoleteTaggedVersions(versions, retain) {
   return versions
-    .filter((version) => version.metadata?.container?.tags?.length > 0)
-    .sort((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at))
+    .filter((version) => {
+      const tags = version.metadata?.container?.tags ?? [];
+      return (
+        tags.length > 0 && !tags.some((tag) => /^v\d+\.\d+\.\d+$/.test(tag))
+      );
+    })
+    .sort(
+      (left, right) =>
+        Date.parse(right.created_at) - Date.parse(left.created_at),
+    )
     .slice(retain);
 }
 
