@@ -11,7 +11,7 @@ function classifyChanges(paths) {
         ".dockerignore",
         ".github/workflows/ci.yml",
       ].includes(path) ||
-      /^\.github\/scripts\/(ci-changes|prune-package-versions)\.js$/.test(path),
+      path === ".github/scripts/ci-changes.js",
   );
   return {
     test:

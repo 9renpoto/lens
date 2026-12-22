@@ -55,10 +55,6 @@ test("workflow lint inputs do not select application jobs", () => {
     assert.deepEqual(classifyChanges([path]), none, path);
   }
   assert.deepEqual(classifyChanges([".github/workflows/ci.yml"]), all);
-  assert.deepEqual(
-    classifyChanges([".github/scripts/prune-package-versions.js"]),
-    { ...none, test: true, image: true },
-  );
   assert.deepEqual(classifyChanges([".github/scripts/ci-changes.js"]), {
     ...none,
     test: true,
@@ -176,10 +172,7 @@ test("main pushes use the push comparison; tags and new history run all checks",
 });
 
 test("automation test changes do not republish production images", () => {
-  for (const path of [
-    ".github/scripts/ci-changes.test.js",
-    ".github/scripts/prune-package-versions.test.js",
-  ]) {
+  for (const path of [".github/scripts/ci-changes.test.js"]) {
     assert.deepEqual(classifyChanges([path]), none, path);
   }
 });

@@ -14,7 +14,7 @@ application tests. `ci-changes.js` reads GitHub's changed-file API to select job
 | Workflow/action definitions and workflow lint configuration | No | No |
 | `ci.yml` | Yes | Yes |
 | `test-elixir.yml` | Yes | No |
-| Change-selection or image-retention scripts | Yes | Yes |
+| Change-selection script | Yes | Yes |
 | Other docs and automation scripts | No | No |
 | Version tag or incomplete change detection | Yes | Yes |
 
@@ -95,7 +95,7 @@ tsc --noEmit --strict --allowJs --checkJs --target ES2022 --module node16 --modu
 | Workflow・Action定義とworkflow lint設定 | 省略 | 省略 |
 | `ci.yml` | 実行 | 実行 |
 | `test-elixir.yml` | 実行 | 省略 |
-| 変更検知・イメージ保持スクリプト | 実行 | 実行 |
+| 変更検知スクリプト | 実行 | 実行 |
 | その他のdocsと自動化スクリプト | 省略 | 省略 |
 | バージョンタグまたは変更検知が不完全な場合 | 実行 | 実行 |
 
