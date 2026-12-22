@@ -1,3 +1,33 @@
+## v0.5.0 (2026-12-22)
+<!-- Release notes generated using configuration in .github/release.yml at b4bf42ad70d20498cf8f650a24cd61a8c1a8f1d9 -->
+
+## What's Changed
+### :bug: Type: Bug
+* fix(ci): retain all published container images by @9renpoto in https://github.com/9renpoto/lens/pull/341
+### :rocket: Type: Feature
+* feat(earnings): render local earnings brief from one cited disclosure record by @9renpoto in https://github.com/9renpoto/lens/pull/316
+* feat(earnings): generate job-demand hypothesis with local Ollama model by @9renpoto in https://github.com/9renpoto/lens/pull/317
+### Other Changes
+* build(deps): bump debian from bookworm-20261027-slim to bookworm-20261104-slim by @dependabot[bot] in https://github.com/9renpoto/lens/pull/283
+* Verify first-poll earnings PDF delivery over RSS by @9renpoto in https://github.com/9renpoto/lens/pull/312
+* build(deps): bump docker/login-action from 4.7.0 to 4.8.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/285
+* build(deps): bump zizmorcore/zizmor-action from 0.8.1 to 0.9.2 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/321
+* build(deps): bump phoenix from 1.8.16 to 1.8.17 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/320
+* build(deps): bump actions/dependency-review-action from 5.0.0 to 5.0.1 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/319
+* build(deps): bump bandit from 1.14.1 to 1.15.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/322
+* build(deps): bump postgrex from 0.22.4 to 0.23.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/323
+* build(deps): bump sentry from 14.0.1 to 14.1.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/325
+* build(deps): bump debian from bookworm-20261104-slim to bookworm-20261123-slim by @dependabot[bot] in https://github.com/9renpoto/lens/pull/324
+* build(deps): bump ecto_sql from 3.14.0 to 3.15.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/331
+* build(deps): bump crate-ci/typos from 1.52.2 to 1.53.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/330
+* build(deps): bump reviewdog/action-actionlint from 1.84.1 to 1.85.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/332
+* build(deps): bump sentry from 14.1.0 to 14.2.0 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/338
+* build(deps): bump reviewdog/action-actionlint from 1.85.0 to 1.85.1 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/334
+* build(deps): bump saxy from 1.7.0 to 1.7.1 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/336
+* build(deps): bump phoenix_ecto from 4.7.0 to 4.7.1 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/337
+
+
+**Full Changelog**: https://github.com/9renpoto/lens/compare/v0.4.0...v0.5.0
 ## v0.4.0 (2026-11-25)
 <!-- Release notes generated using configuration in .github/release.yml at 8977933cfd7f4372538daa081f7782f07c7b9432 -->
 
