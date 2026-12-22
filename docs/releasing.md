@@ -27,9 +27,9 @@ commit-specific `sha-...` tag come from the same image build. Successful
 
 ## Package retention
 
-GHCR cleanup retains the two newest tagged image versions. Untagged manifests
-referenced by retained multi-platform indexes are preserved. Environments that
-need older images must arrange their own retention.
+CI does not delete published image versions. Release-tagged, `latest`, and
+`sha-...` images are retained, because storage for public GHCR packages is
+free. See [ADR 0020](adr/0020-retain-published-images.md).
 
 <details>
 <summary>日本語</summary>
@@ -61,7 +61,8 @@ git push origin "$RELEASE_TAG"
 
 ## パッケージの保持
 
-GHCRのcleanupはタグ付きイメージの最新2版を保持し、保持するmulti-platform indexが
-参照するタグなしmanifestも保持する。古いイメージが必要な環境は別途保持を用意する。
+CIは公開済みのイメージバージョンを削除しない。公開GHCRパッケージの保存は無料のため、
+リリースタグ・`latest`・`sha-...`のイメージをすべて保持する。
+[ADR 0020](adr/0020-retain-published-images.md)を参照する。
 
 </details>

@@ -56,9 +56,8 @@ hk install --mise
 hk run pre-commit --all
 ```
 
-Use `hk install` without mise. The project adds `actionlint`, `mix-format`,
-and `retention-tests`; hooks require actionlint, Elixir/Erlang, and Node.js on
-`PATH`. Repository documentation and GitHub content follow the bilingual
+Use `hk install` without mise. The project adds `actionlint` and `mix-format`;
+hooks require actionlint and Elixir/Erlang on `PATH`. Repository documentation and GitHub content follow the bilingual
 requirements in [AGENTS.md](../AGENTS.md).
 
 <details>
@@ -119,8 +118,8 @@ hk install --mise
 hk run pre-commit --all
 ```
 
-miseを使わない場合は`hk install`を使う。プロジェクトは`actionlint`・`mix-format`・
-`retention-tests`を追加する。フックには`PATH`上のactionlint・Elixir/Erlang・Node.jsが必要。
+miseを使わない場合は`hk install`を使う。プロジェクトは`actionlint`・`mix-format`を追加する。
+フックには`PATH`上のactionlint・Elixir/Erlangが必要。
 リポジトリ文書とGitHubの内容は[AGENTS.md](../AGENTS.md)の日英併記要件に従う。
 
 </details>

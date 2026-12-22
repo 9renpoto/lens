@@ -171,13 +171,6 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            const { prunePackageVersions } = require(
-              `${process.env.GITHUB_WORKSPACE}/.github/scripts/prune-package-versions.js`,
-            );
-            await prunePackageVersions({ github, context });
 
   build-pages:
     needs: octocov
