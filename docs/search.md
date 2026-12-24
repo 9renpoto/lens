@@ -105,13 +105,25 @@ identifiers and provenance links are unchanged.
 Successful earnings text is retained in full even when its PostgreSQL full-text
 vector exceeds the database size limit. Such text uses complete normalized
 literal substring matching and a full-text rank of zero; boolean and phrase
-full-text operators are unavailable for that text. Results expose `search_mode`
-as `full_text` or `substring`; release attempt details also use `none` for
-pending/failed attempts. Search responses include `full_text_complete`, false
-when any selected eligible earnings text lacks a vector, even when the page has
-no results. Coverage and results are computed in one database snapshot before
-matching and pagination. This flag reports vector availability, not semantic
-search completeness or Japanese morphological analysis. Feed matching is unchanged.
+full-text operators are unavailable for that text. Search responses report
+vector availability (`full_text_complete`) and per-result matching mode
+(`search_mode`); coverage and results are computed in one database snapshot
+before matching and pagination. This flag reports vector availability, not
+semantic search completeness or Japanese morphological analysis. Feed matching
+is unchanged.
+
+## Feed material search and revisions
+
+Extracted HTML and PDF text acquired from `earnings_updates` feeds joins
+ordinary search as `resource_type: "feed_material"` without inferring
+a confirmed release identity. Ordinary search prefers the latest successfully
+indexed revision per material identity; a failed replacement preserves the last
+successful revision, and earlier revisions or retained PDFs remain reachable via
+`provenance_url` (`GET /api/feed-materials/:id`). See the
+[API reference](api.md) for `GET /api/search` and `GET /api/feed-materials/:id`
+response schemas, and see
+[earnings subscriptions](reference/earnings-subscriptions.md) and
+[material acquisition](reference/earnings-materials.md) for acquisition behavior.
 
 <details>
 <summary>日本語</summary>
@@ -138,10 +150,19 @@ search completeness or Japanese morphological analysis. Feed matching is unchang
 
 PostgreSQLの全文検索ベクトルがDBサイズ制約を超えても、成功した決算本文は全文を保持する。
 その本文では全文の正規化済み文字列部分一致を使い、全文順位は0とする。全文検索の論理・句
-演算子は利用できない。検索結果の `search_mode` は `full_text` または `substring`。
-原本の抽出詳細では待機・失敗に `none` も使う。検索応答の `full_text_complete` は、選択済み
-対象本文にベクトルなしがあれば、0件のページでもfalseになる。対象の利用可否と結果は
-同じDBスナップショットで、照合・ページング前に計算する。これはベクトル利用可否を示し、
-意味検索の完全性や日本語形態素解析を示すものではない。フィードの照合は維持する。
+演算子は利用できない。検索応答はベクトル利用可否（`full_text_complete`）と各結果の照合方式
+（`search_mode`）を返し、利用可否と結果は同じDBスナップショットで照合・ページング前に計算する。
+これはベクトル利用可否を示し、意味検索の完全性や日本語形態素解析を示すものではない。
+フィードの照合は維持する。
+
+## フィード資料の検索と改訂履歴
+
+`earnings_updates` フィードから取得・抽出したHTML本文とPDF本文は、確定済みリリース識別を
+推測することなく `resource_type: "feed_material"` として通常検索に加わる。
+通常検索は資料識別ごとの検索登録に成功した最新の改訂版を優先し、差し替えが失敗した場合は
+直前の成功版を保持し、以前の改訂版や保持PDFへは `provenance_url`（`GET /api/feed-materials/:id`）
+から辿れる。`GET /api/search` および `GET /api/feed-materials/:id` のレスポンススキーマは
+[API リファレンス](api.md)、取得・更新挙動は[決算購読の更新検知](reference/earnings-subscriptions.md)
+および[決算資料の取得](reference/earnings-materials.md)を参照する。
 
 </details>

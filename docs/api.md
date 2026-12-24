@@ -1,8 +1,11 @@
 # API reference publishing
 
 Lens generates its OpenAPI 3.0.3 document from Phoenix controller operations
-and schema modules. The generated document is the source for the static API
-reference published at GitHub Pages.
+and schema modules. The generated document is the single source of truth for
+HTTP endpoints, request/response schemas, allowed enum values, defaults, and
+field constraints (including `/api/sources`, `/api/targets`, `/api/search`,
+`/api/feed-materials/:id`, `/api/earnings/*`, `/api/health`, and `/api/ready`),
+and is published as the static API reference at GitHub Pages.
 
 The reference is available at `https://9renpoto.github.io/lens/` after GitHub
 Pages is configured to publish through GitHub Actions.
@@ -10,17 +13,12 @@ Pages is configured to publish through GitHub Actions.
 Configure this once in the repository settings: open **Settings → Pages** and
 set the source to **GitHub Actions**.
 
-## Analysis target API
+## HTTP API overview
 
-Operators use the target registry to manage configured issuers.
-
-- `GET /api/targets`: List active and inactive targets in security-code order.
-- `GET /api/targets/:id`: Retrieve a target by its UUID.
-- `POST /api/targets`: Create an analysis target with security code, market, display name, sector, and optional tags.
-- `PATCH /api/targets/:id`: Update target attributes.
-- `POST /api/targets/:id/deactivate`: Non-destructively deactivate a target.
-
-Register feeds through `/api/sources`. See [source operations](operations.md).
+- `/api/targets`: Manage configured analysis targets and registered issuers (listed in `security_code` order; deactivation is non-destructive).
+- `/api/sources`: Register and update polled feed sources. See [source operations](operations.md) for operational workflow and the OpenAPI reference for field defaults and `PATCH`/`PUT` behavior.
+- `/api/search`, `/api/documents/*`, and `/api/feed-materials/:id`: Query indexed documents, earnings releases, and feed material provenance/revisions. See [search](search.md).
+- `/api/earnings/*`: Inspect earnings release extraction status and retrieve verified retained PDF originals. See [earnings extraction](earnings-extraction.md).
 
 ## Retained earnings RSS
 
@@ -58,23 +56,18 @@ update the operation and schema in the same change as every HTTP API change.
 
 # APIリファレンスの公開
 
-LensはPhoenixコントローラの操作とスキーマモジュールからOpenAPI 3.0.3ドキュメントを生成します。生成されたドキュメントは、GitHub Pagesで公開される静的APIリファレンスのソースとなります。
+LensはPhoenixコントローラの操作とスキーマモジュールからOpenAPI 3.0.3ドキュメントを生成します。生成されたドキュメントは、HTTPエンドポイント・リクエスト/レスポンスのスキーマ・許容される列挙値・既定値・項目制約（`/api/sources`・`/api/targets`・`/api/search`・`/api/feed-materials/:id`・`/api/earnings/*`・`/api/health`・`/api/ready`）の唯一の信頼できる情報源であり、GitHub Pagesで静的APIリファレンスとして公開されます。
 
 GitHub Actions経由で公開するようGitHub Pagesを設定すると、リファレンスは `https://9renpoto.github.io/lens/` で閲覧可能になります。
 
 リポジトリ設定の **Settings → Pages** でソースを **GitHub Actions** に設定してください。
 
-## 分析対象 API
+## HTTP API の概要
 
-運用者は対象台帳を使って設定対象の発行元を管理する。
-
-- `GET /api/targets`: 有効・無効の両方の分析対象を証券コード順で取得する。
-- `GET /api/targets/:id`: UUID で分析対象を取得する。
-- `POST /api/targets`: 証券コード、市場、表示名、セクター、任意のタグを指定して分析対象を作成する。
-- `PATCH /api/targets/:id`: 分析対象の属性を更新する。
-- `POST /api/targets/:id/deactivate`: 分析対象を非破壊的に無効化する。
-
-フィードは `/api/sources` で登録する。[取得先の操作](operations.md) を参照する。
+- `/api/targets`: 分析対象および登録済み発行体を管理する（`security_code` 順で一覧取得し、無効化は非破壊）。
+- `/api/sources`: 巡回対象のフィード取得先を登録・更新する。運用手順は [取得先の操作](operations.md)、項目既定値や `PATCH`/`PUT` の仕様は OpenAPI リファレンスを参照する。
+- `/api/search`・`/api/documents/*`・`/api/feed-materials/:id`: 検索登録済み文書・決算リリース・フィード資料の出典や改訂履歴を参照する。[検索](search.md) を参照する。
+- `/api/earnings/*`: 決算リリースの抽出状況の確認および検証済み保持PDF原本の取得を行う。[決算抽出](earnings-extraction.md) を参照する。
 
 ## 保存済み決算情報のRSS
 

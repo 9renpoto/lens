@@ -100,4 +100,139 @@ defmodule LensWeb.ApiSpecTest do
     assert document["paths"]["/api/documents/{id}/provenance"]["get"]["operationId"] ==
              "LensWeb.SearchController.show_provenance"
   end
+
+  test "documents source schemas, defaults, constraints, and acquisition_metadata" do
+    document =
+      LensWeb.ApiSpec.spec()
+      |> Jason.encode!()
+      |> Jason.decode!()
+
+    schemas = document["components"]["schemas"]
+
+    assert schemas["CreateSourceRequest"]["required"] == ["source"]
+
+    assert schemas["CreateSourceRequest"]["properties"]["source"]["$ref"] ==
+             "#/components/schemas/CreateSourceAttributes"
+
+    assert schemas["UpdateSourceRequest"]["required"] == ["source"]
+
+    assert schemas["UpdateSourceRequest"]["properties"]["source"]["$ref"] ==
+             "#/components/schemas/SourceAttributes"
+
+    create_attrs = schemas["CreateSourceAttributes"]
+    assert Enum.sort(create_attrs["required"]) == ["endpoint_url", "poll_interval_seconds"]
+
+    assert create_attrs["properties"]["ingestion_mode"]["default"] == "document"
+    assert create_attrs["properties"]["feed_format"]["default"] == "unknown"
+    assert create_attrs["properties"]["acquisition_kind"]["default"] == "unknown"
+    assert create_attrs["properties"]["publisher_authority"]["default"] == "unknown"
+    assert create_attrs["properties"]["enabled"]["default"] == true
+
+    assert create_attrs["properties"]["earnings_issuer_id"]["description"] =~ "POST /api/sources"
+    assert create_attrs["properties"]["earnings_issuer_id"]["description"] =~ "PATCH"
+
+    assert create_attrs["properties"]["acquisition_metadata"]["$ref"] ==
+             "#/components/schemas/AcquisitionMetadata"
+
+    update_attrs = schemas["SourceAttributes"]
+    refute Map.has_key?(update_attrs, "required")
+
+    for field <- ~w(ingestion_mode feed_format acquisition_kind publisher_authority enabled) do
+      refute Map.has_key?(update_attrs["properties"][field], "default")
+    end
+
+    assert update_attrs["properties"]["earnings_issuer_id"]["description"] =~ "PATCH"
+
+    assert update_attrs["properties"]["acquisition_metadata"]["$ref"] ==
+             "#/components/schemas/AcquisitionMetadata"
+
+    acq_meta = schemas["AcquisitionMetadata"]
+    assert acq_meta["additionalProperties"] == true
+    assert is_binary(acq_meta["description"]) and acq_meta["description"] != ""
+
+    acq_props = acq_meta["properties"]
+    assert acq_props["material_origins"]["type"] == "array"
+    assert acq_props["material_origins"]["minItems"] == 1
+    assert acq_props["material_origins"]["maxItems"] == 16
+    assert acq_props["material_origins"]["items"]["format"] == "uri"
+    assert is_binary(acq_props["material_origins"]["description"])
+
+    assert acq_props["html_selector"]["type"] == "string"
+    assert acq_props["html_selector"]["minLength"] == 1
+    assert is_binary(acq_props["html_selector"]["description"])
+
+    assert acq_props["material_identity_ignore_query_params"]["type"] == "array"
+    assert acq_props["material_identity_ignore_query_params"]["items"]["type"] == "string"
+    assert acq_props["material_identity_ignore_query_params"]["items"]["minLength"] == 1
+    assert is_binary(acq_props["material_identity_ignore_query_params"]["description"])
+
+    assert acq_props["material_identity_ignore_fragment"]["type"] == "boolean"
+    assert acq_props["material_identity_ignore_fragment"]["default"] == false
+    assert is_binary(acq_props["material_identity_ignore_fragment"]["description"])
+
+    assert acq_props["route"]["type"] == "string"
+    assert is_binary(acq_props["route"]["description"])
+
+    source_schema = schemas["Source"]
+    assert source_schema["properties"]["feed_baselined_at"]["readOnly"] == true
+    assert "ingestion_mode" in source_schema["required"]
+    assert "acquisition_metadata" in source_schema["required"]
+
+    for field <- ~w(ingestion_mode feed_baselined_at last_error endpoint_url acquisition_metadata) do
+      field_schema = source_schema["properties"][field]
+
+      assert is_binary(field_schema["description"]) or
+               field_schema["$ref"] == "#/components/schemas/AcquisitionMetadata"
+    end
+
+    assert document["paths"]["/api/sources"]["post"]["description"] =~ "earnings_issuer_id"
+    assert document["paths"]["/api/sources/{id}"]["patch"]["description"] =~ "earnings_issuer_id"
+    assert document["paths"]["/api/sources/{id}"]["put"]["description"] =~ "earnings_issuer_id"
+  end
+
+  test "documents feed_material and search response schemas and endpoint descriptions" do
+    document =
+      LensWeb.ApiSpec.spec()
+      |> Jason.encode!()
+      |> Jason.decode!()
+
+    schemas = document["components"]["schemas"]
+    feed_material = schemas["FeedMaterial"]
+    assert is_map(feed_material)
+    assert is_map(schemas["FeedMaterialResponse"])
+
+    assert document["paths"]["/api/feed-materials/{id}"]["get"]["responses"]["200"]["content"][
+             "application/json"
+           ]["schema"]["$ref"] == "#/components/schemas/FeedMaterialResponse"
+
+    assert is_binary(document["paths"]["/api/feed-materials/{id}"]["get"]["description"])
+    assert is_binary(document["paths"]["/api/search"]["get"]["description"])
+
+    fm_props = feed_material["properties"]
+    assert fm_props["kind"]["enum"] == ["html", "pdf"]
+    assert fm_props["content_hash"]["pattern"] == "^[0-9a-f]{64}$"
+    assert fm_props["text"]["nullable"] == true
+    assert fm_props["original_id"]["nullable"] == true
+    assert fm_props["previous_revision_id"]["nullable"] == true
+
+    assert Enum.sort(feed_material["required"]) ==
+             Enum.sort([
+               "id",
+               "kind",
+               "text",
+               "original_id",
+               "previous_revision_id",
+               "acquired_at",
+               "content_hash",
+               "requested_url",
+               "final_url",
+               "provenance"
+             ])
+
+    for field <- ~w(resource_type provenance_url search_mode stale) do
+      assert is_binary(schemas["SearchResult"]["properties"][field]["description"])
+    end
+
+    assert is_binary(schemas["SearchResponse"]["properties"]["full_text_complete"]["description"])
+  end
 end

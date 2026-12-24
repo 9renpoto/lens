@@ -9,6 +9,7 @@ defmodule LensWeb.SearchController do
     DocumentProvenanceResponse,
     DocumentResponse,
     ErrorResponse,
+    FeedMaterialResponse,
     SearchResponse
   }
 
@@ -18,6 +19,8 @@ defmodule LensWeb.SearchController do
 
   operation :index,
     summary: "Search feed documents and earnings releases",
+    description:
+      "Searches indexed documents, confirmed earnings releases, and earnings_updates feed materials. Query q is required (non-blank, max 500 characters), with pagination defaults limit=20 (max 100) and offset=0. Feed material results prefer the latest successfully indexed revision per material identity.",
     parameters: [
       q: [in: :query, required: true, schema: %Schema{type: :string, maxLength: 500}],
       limit: [in: :query, schema: %Schema{type: :integer, minimum: 1, maximum: 100}],
@@ -51,9 +54,11 @@ defmodule LensWeb.SearchController do
 
   operation :show_material,
     summary: "Get feed material provenance",
+    description:
+      "Returns the extracted text, sanitized URLs and provenance, retained PDF original_id (when present), and previous_revision_id for traversing earlier revisions of an acquired feed material.",
     parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     responses: [
-      ok: {"Material provenance", "application/json", %Schema{type: :object}},
+      ok: {"Material provenance", "application/json", FeedMaterialResponse},
       not_found: {"Material not found", "application/json", ErrorResponse}
     ]
 

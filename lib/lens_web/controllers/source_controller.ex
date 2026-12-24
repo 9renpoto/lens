@@ -22,7 +22,7 @@ defmodule LensWeb.SourceController do
 
   operation :show,
     summary: "Get a source",
-    parameters: [id: [in: :path, schema: %Schema{type: :string, format: :uuid}]],
+    parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     responses: [
       ok: {"Configured source", "application/json", SourceResponse},
       not_found: {"Source not found", "application/json", ErrorResponse}
@@ -30,6 +30,8 @@ defmodule LensWeb.SourceController do
 
   operation :create,
     summary: "Create a source",
+    description:
+      "Creates a source. For earnings_updates sources, include earnings_issuer_id at creation to arm first-poll initial PDF publication of the first feed item.",
     request_body: {"Source configuration", "application/json", CreateSourceRequest},
     responses: [
       created: {"Created source", "application/json", SourceResponse},
@@ -38,7 +40,9 @@ defmodule LensWeb.SourceController do
 
   operation :update,
     summary: "Update a source",
-    parameters: [id: [in: :path, schema: %Schema{type: :string, format: :uuid}]],
+    description:
+      "Updates a source. Adding or changing earnings_issuer_id through PATCH does not arm initial PDF publication; changing ingestion_mode or endpoint_url resets the baseline without repeating initial PDF publication.",
+    parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     request_body: {"Source changes", "application/json", UpdateSourceRequest},
     responses: [
       ok: {"Updated source", "application/json", SourceResponse},
@@ -48,7 +52,9 @@ defmodule LensWeb.SourceController do
 
   operation :replace,
     summary: "Replace a source configuration",
-    parameters: [id: [in: :path, schema: %Schema{type: :string, format: :uuid}]],
+    description:
+      "Replaces a source configuration. Adding or changing earnings_issuer_id through PUT does not arm initial PDF publication; changing ingestion_mode or endpoint_url resets the baseline without repeating initial PDF publication.",
+    parameters: [id: [in: :path, required: true, schema: %Schema{type: :string, format: :uuid}]],
     request_body: {"Source configuration", "application/json", UpdateSourceRequest},
     responses: [
       ok: {"Updated source", "application/json", SourceResponse},
