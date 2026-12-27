@@ -5,6 +5,8 @@ defmodule Mix.Tasks.Lens.Earnings.BriefTest do
   alias Mix.Tasks.Lens.Earnings.Brief
 
   @fixture_path "test/fixtures/earnings/brief_example.json"
+  @comparison_grounded_path "test/fixtures/earnings/brief_comparison_grounded.json"
+  @comparison_misread_path "test/fixtures/earnings/brief_comparison_misread_status.json"
   @env_keys ~w(LENS_OLLAMA_ENDPOINT LENS_OLLAMA_MODEL LENS_OLLAMA_THINK LENS_OLLAMA_TIMEOUT_MS)
 
   setup do
@@ -28,6 +30,31 @@ defmodule Mix.Tasks.Lens.Earnings.BriefTest do
     assert output =~ "出典: 架空工業 2026年3月期 第2四半期 決算短信 p.4「研究開発・人材投資」"
     assert output =~ "> 第2四半期にクラウド基盤チームの採用を前年度比で拡大し、専任体制を立ち上げる計画。"
     refute output =~ "## 仕事の需要仮説（推測）"
+  end
+
+  test "renders the fictional comparison examples with --facts-only so status and action drift is visible" do
+    grounded = capture_io(fn -> Brief.run(["--facts-only", @comparison_grounded_path]) end)
+    misread = capture_io(fn -> Brief.run(["--facts-only", @comparison_misread_path]) end)
+
+    shared_excerpt =
+      "> 一方、来期に向けた新施策として、検査自動化ソフトウェアの専任エンジニアを新たに15名採用し、開発チームを拡充する計画である。"
+
+    shared_locator = "出典: 架空精機 2026年3月期 第3四半期 決算短信 p.5「人材投資・開発体制」"
+
+    for output <- [grounded, misread] do
+      assert output =~ "## 開示ファクト"
+      assert output =~ "資源: 人 (people)"
+      assert output =~ "事業活動: 検査自動化ソフトウェアの開発"
+      assert output =~ shared_locator
+      assert output =~ shared_excerpt
+      refute output =~ "## 仕事の需要仮説（推測）"
+    end
+
+    assert grounded =~ "動作: 専任エンジニアを新たに15名採用し、開発チームを拡充する"
+    assert grounded =~ "状態: 計画 (planned)"
+
+    assert misread =~ "動作: 専任エンジニアを15名採用し、開発チームを拡充した"
+    assert misread =~ "状態: 実施済み (actual)"
   end
 
   test "generates a distinct hypothesis and verification step with a configured local model" do
