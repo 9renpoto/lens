@@ -3,6 +3,7 @@
 ![coverage](https://9renpoto.github.io/lens/coverage.svg)
 
 A self-hosted, single-user Personal Web Observatory.
+The Japanese reading of Lens is **レンズ**.
 
 Lens collects feeds and operator-selected earnings PDFs, preserves provenance,
 and provides a JSON API for searching retained information and retrieving
