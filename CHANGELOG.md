@@ -1,3 +1,18 @@
+## v0.5.1 (2026-12-29)
+<!-- Release notes generated using configuration in .github/release.yml at 0903266fad63ad6ec99b67c1f30dd3696e33367c -->
+
+## What's Changed
+### :memo: Documentation
+* docs(earnings): demonstrate how evidence selection changes a cited brief by @9renpoto in https://github.com/9renpoto/lens/pull/343
+### Other Changes
+* test(ingestion): verify automatic earnings feed ingestion and align guides by @9renpoto in https://github.com/9renpoto/lens/pull/333
+* build(deps): bump debian from bookworm-20261123-slim to bookworm-20261218-slim by @dependabot[bot] in https://github.com/9renpoto/lens/pull/344
+* build(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/345
+* build(deps): bump actions/upload-pages-artifact from 5.0.0 to 5.0.1 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/346
+* build(deps): bump reviewdog/action-actionlint from 1.85.1 to 1.85.3 by @dependabot[bot] in https://github.com/9renpoto/lens/pull/347
+
+
+**Full Changelog**: https://github.com/9renpoto/lens/compare/v0.5.0...v0.5.1
 ## v0.5.0 (2026-12-22)
 <!-- Release notes generated using configuration in .github/release.yml at b4bf42ad70d20498cf8f650a24cd61a8c1a8f1d9 -->
 
